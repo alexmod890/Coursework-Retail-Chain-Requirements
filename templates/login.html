@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block body %}<h1>Вход</h1><form method="post">{{token()}}<label>Логин <input name="name" required></label><label>Пароль <input name="pw" type="password" required></label><button name="action" value="login">Войти</button> <button name="action" value="register">Регистрация аналитика</button></form>{% endblock %}
