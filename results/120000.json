@@ -1,0 +1,299 @@
+{
+  "size": 120000,
+  "repeats": 9,
+  "threshold": 100000,
+  "sqlite": "3.54.0",
+  "bytes": [
+    2146304,
+    7794688
+  ],
+  "cases": [
+    {
+      "code": "Q1",
+      "name": "Продажи магазина за неделю",
+      "calls": 96,
+      "sql": "SELECT sum(amount), count(*) FROM sales WHERE shop=? AND day BETWEEN ? AND ?",
+      "args": [
+        3,
+        10,
+        16
+      ],
+      "A": {
+        "plan": [
+          "SCAN sales"
+        ],
+        "steps": 375977,
+        "rows": 1,
+        "sha": "abf05f60ca4b76be2cc21f573cd8a0d6418ccef71b8f1b0f6b11962185ae09b6",
+        "ms": 3.220375,
+        "low": 3.199834,
+        "high": 3.46825,
+        "samples": [
+          3.46825,
+          3.220375,
+          3.204291,
+          3.200375,
+          3.256458,
+          3.398292,
+          3.278791,
+          3.199834,
+          3.204917
+        ],
+        "heavy": true,
+        "load": 36093792
+      },
+      "B": {
+        "plan": [
+          "SEARCH sales USING COVERING INDEX shop_day (shop=? AND day>? AND day<?)"
+        ],
+        "steps": 1960,
+        "rows": 1,
+        "sha": "abf05f60ca4b76be2cc21f573cd8a0d6418ccef71b8f1b0f6b11962185ae09b6",
+        "ms": 0.02475,
+        "low": 0.022958,
+        "high": 0.059125,
+        "samples": [
+          0.059125,
+          0.025667,
+          0.02475,
+          0.023333,
+          0.032583,
+          0.022958,
+          0.03625,
+          0.02375,
+          0.024208
+        ],
+        "heavy": false,
+        "load": 188160
+      }
+    },
+    {
+      "code": "Q2",
+      "name": "Последние продажи товара",
+      "calls": 480,
+      "sql": "SELECT id, day, amount FROM sales WHERE sku=? ORDER BY day DESC, id DESC LIMIT 10",
+      "args": [
+        17
+      ],
+      "A": {
+        "plan": [
+          "SCAN sales",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "steps": 360843,
+        "rows": 10,
+        "sha": "dd64d63cecbb7ae7e246b0bdc694a6f990f993f7727efff5a7c2b4c5462ef51b",
+        "ms": 3.370792,
+        "low": 3.322,
+        "high": 3.520125,
+        "samples": [
+          3.421209,
+          3.327416,
+          3.370792,
+          3.505,
+          3.476916,
+          3.348375,
+          3.322,
+          3.361042,
+          3.520125
+        ],
+        "heavy": true,
+        "load": 173204640
+      },
+      "B": {
+        "plan": [
+          "SEARCH sales USING COVERING INDEX sku_recent (sku=?)"
+        ],
+        "steps": 84,
+        "rows": 10,
+        "sha": "dd64d63cecbb7ae7e246b0bdc694a6f990f993f7727efff5a7c2b4c5462ef51b",
+        "ms": 0.013375,
+        "low": 0.011916,
+        "high": 0.022709,
+        "samples": [
+          0.015,
+          0.01225,
+          0.013375,
+          0.011916,
+          0.018333,
+          0.012916,
+          0.013416,
+          0.012166,
+          0.022709
+        ],
+        "heavy": false,
+        "load": 40320
+      }
+    },
+    {
+      "code": "Q3",
+      "name": "Поиск позиции по номеру",
+      "calls": 4800,
+      "sql": "SELECT shop, day, amount FROM sales WHERE id=?",
+      "args": [
+        901
+      ],
+      "A": {
+        "plan": [
+          "SEARCH sales USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        "steps": 12,
+        "rows": 1,
+        "sha": "df63a29869159ad14b7baa15cac318919c040ccc51d8d56bfe940353b5e1d40f",
+        "ms": 0.00775,
+        "low": 0.007541,
+        "high": 0.011042,
+        "samples": [
+          0.011042,
+          0.007917,
+          0.007833,
+          0.007666,
+          0.007584,
+          0.00775,
+          0.007958,
+          0.007709,
+          0.007541
+        ],
+        "heavy": false,
+        "load": 57600
+      },
+      "B": {
+        "plan": [
+          "SEARCH sales USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        "steps": 12,
+        "rows": 1,
+        "sha": "df63a29869159ad14b7baa15cac318919c040ccc51d8d56bfe940353b5e1d40f",
+        "ms": 0.007834,
+        "low": 0.007583,
+        "high": 0.008583,
+        "samples": [
+          0.008583,
+          0.008084,
+          0.007875,
+          0.00775,
+          0.008,
+          0.007834,
+          0.007792,
+          0.007625,
+          0.007583
+        ],
+        "heavy": false,
+        "load": 57600
+      }
+    },
+    {
+      "code": "Q4",
+      "name": "Выручка всей сети",
+      "calls": 2,
+      "sql": "SELECT shop, sum(amount) FROM sales GROUP BY shop ORDER BY shop",
+      "args": [],
+      "A": {
+        "plan": [
+          "SCAN sales",
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        "steps": 1800358,
+        "rows": 24,
+        "sha": "f6f4893cb4812535bedf45445866a2271dc70a0924f01da2d3f969a62d2e1326",
+        "ms": 22.163541,
+        "low": 22.055375,
+        "high": 22.593541,
+        "samples": [
+          22.593541,
+          22.148125,
+          22.055375,
+          22.319708,
+          22.250083,
+          22.163541,
+          22.277959,
+          22.087834,
+          22.121041
+        ],
+        "heavy": true,
+        "load": 3600716
+      },
+      "B": {
+        "plan": [
+          "SCAN sales USING COVERING INDEX shop_day"
+        ],
+        "steps": 960356,
+        "rows": 24,
+        "sha": "f6f4893cb4812535bedf45445866a2271dc70a0924f01da2d3f969a62d2e1326",
+        "ms": 5.052917,
+        "low": 4.930542,
+        "high": 5.177042,
+        "samples": [
+          5.114583,
+          5.177042,
+          5.171708,
+          5.052917,
+          5.028625,
+          4.930542,
+          5.015708,
+          5.055375,
+          5.036166
+        ],
+        "heavy": true,
+        "load": 1920712
+      }
+    },
+    {
+      "code": "Q5",
+      "name": "Продажи за один день",
+      "calls": 24,
+      "sql": "SELECT count(*), sum(amount) FROM sales WHERE day=?",
+      "args": [
+        11
+      ],
+      "A": {
+        "plan": [
+          "SCAN sales"
+        ],
+        "steps": 364124,
+        "rows": 1,
+        "sha": "6feb2860343264cca79d354b935abab9ccd081a63bf39c7b7645a9bde18cd651",
+        "ms": 3.212209,
+        "low": 3.158334,
+        "high": 3.27425,
+        "samples": [
+          3.245333,
+          3.220708,
+          3.27425,
+          3.226708,
+          3.173083,
+          3.159625,
+          3.1925,
+          3.212209,
+          3.158334
+        ],
+        "heavy": true,
+        "load": 8738976
+      },
+      "B": {
+        "plan": [
+          "SEARCH sales USING COVERING INDEX by_day (day=?)"
+        ],
+        "steps": 6868,
+        "rows": 1,
+        "sha": "6feb2860343264cca79d354b935abab9ccd081a63bf39c7b7645a9bde18cd651",
+        "ms": 0.053708,
+        "low": 0.052125,
+        "high": 0.064041,
+        "samples": [
+          0.0565,
+          0.0545,
+          0.064041,
+          0.053708,
+          0.054042,
+          0.052541,
+          0.053208,
+          0.052125,
+          0.05275
+        ],
+        "heavy": false,
+        "load": 164832
+      }
+    }
+  ]
+}
